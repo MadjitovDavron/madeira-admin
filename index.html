@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Xodimlar paneli — MADEIRA</title>
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="https://madeira.uz/assets/icons/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<meta name="theme-color" content="#3e0914">
+<script>
+  // Xodimlar paneli alohida manzilda: admin.madeira.uz. Asosiy saytdagi eski havolalar (va QR yorliqlar) shu yerga o'tadi.
+  (function (h) { if (h === 'madeira.uz' || h === 'www.madeira.uz' || (h === 'madjitovdavron.github.io' && location.pathname.indexOf('/madeira-site/') === 0)) location.replace('https://admin.madeira.uz/' + location.hash); })(location.hostname);
+</script>
+<script>
+  // kunduzgi / tungi rejim: tanlov eslab qolinadi, bo'lmasa qurilma sozlamasi bo'yicha (sahifa chizilishidan oldin)
+  (function () { var t = null; try { t = localStorage.getItem('madeira.theme'); } catch (e) { }
+    if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t); })();
+</script>
+<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/erp.css?v=8">
+</head>
+<body class="staff">
+<header class="top staff-top">
+  <div class="wrap top-in">
+    <span class="logo"><span class="logo-mark">M</span><span class="logo-word">MADEIRA</span><span class="staff-badge">Xodimlar paneli</span></span>
+    <nav id="staffNav" hidden>
+      <a href="#" data-tab="dash" class="tab" data-need="dashboard">Dashboard</a>
+      <a href="#" data-tab="board" class="tab">Sex bosqichlari</a>
+      <a href="#" data-tab="list" class="tab">Buyurtmalar</a>
+      <a href="#" data-tab="crm" class="tab" data-need="leads">Mijozlar <span id="crmN"></span></a>
+      <a href="#" data-tab="leads" class="tab" data-need="leads">Murojaatlar <span id="leadsN"></span></a>
+      <a href="#" data-tab="staff" class="tab" data-need="settings">Xodimlar</a>
+      <a href="#" data-tab="settings" class="tab" data-need="settings">Sozlamalar</a>
+      <span class="who" id="who"></span>
+      <a href="#" id="logoutBtn">Chiqish</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Tungi rejim" title="Tungi rejim"><svg class="sun" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="moon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button>
+  </div>
+</header>
+
+<!-- kirish -->
+<main class="wrap staff-login" id="loginBox" hidden>
+  <div class="card-box">
+    <h1>Xodimlar paneli</h1>
+    <p>Faqat MADEIRA xodimlari uchun. Kirish Telegram orqali: raqamingiz xodimlar ro'yxatida bo'lishi kerak (ro'yxatni administrator yuritadi).</p>
+    <button class="btn btn-gold wide" id="tgLogin" type="button">Telegram orqali kirish</button>
+    <p class="small" id="loginState"></p>
+    <details class="owner">
+      <summary>Egasi uchun: parol bilan kirish</summary>
+      <form id="loginForm">
+        <label>Parol <input name="key" type="password" required autocomplete="current-password"></label>
+        <button class="btn btn-line">Kirish</button>
+      </form>
+    </details>
+    <p class="small"><a href="https://madeira.uz/kabinet.html">Mijozmisiz? Shaxsiy kabinetga o'ting →</a></p>
+  </div>
+</main>
+
+<main class="wrap erp" id="app" hidden>
+  <div class="erp-bar"><div class="demo-note" id="note"></div><button class="btn btn-gold" id="newOrdBtn" type="button" data-need="money">+ Yangi buyurtma</button></div>
+  <div class="kpis" id="kpis"></div>
+
+  <section data-pane="dash" hidden>
+    <div class="backup-box" id="backupBox" hidden>
+      <div><b>💾 Zaxira nusxa</b><p class="small">Barcha buyurtmalar, to'lovlar, bosqichlar tarixi, murojaatlar va xodimlar ro'yxati kompyuteringizga yuklanadi: Excel (o'qish uchun) va JSON (to'liq nusxa, tiklash uchun). Har safar Telegram guruhiga kim olgani haqida xabar boradi.</p></div>
+      <button class="btn btn-gold" id="backupBtn" type="button">⬇ Yuklab olish</button>
+    </div>
+    <div class="dash" id="dash"><p class="small">Yuklanmoqda…</p></div>
+  </section>
+
+  <section data-pane="board">
+    <div class="board" id="board"></div>
+  </section>
+
+  <section data-pane="list" hidden>
+    <div class="list-tools">
+      <input type="search" id="q" placeholder="Raqam, ism, telefon yoki model">
+      <select id="fStage"><option value="">Barcha bosqichlar</option><option value="active">Faol (o'rnatilmagan)</option><option value="late">Kechikayotganlar</option></select>
+      <label class="chk" data-need="money"><input type="checkbox" id="fDebt"> Faqat qarzdorlar</label>
+      <span class="small" id="listN"></span>
+    </div>
+    <table class="tbl" id="tbl"></table>
+  </section>
+
+  <section data-pane="crm" hidden><div class="crm" id="crm"></div></section>
+
+  <section data-pane="leads" hidden>
+    <p class="small">"Narxni ko'rish" va "Qayta qo'ng'iroq" tugmalari orqali telefon qoldirgan mijozlar. Qo'ng'iroq qilgach, "Bog'lanildi" ni belgilang.</p>
+    <table class="tbl" id="leadsTbl"></table>
+  </section>
+
+  <section data-pane="staff" hidden>
+    <div class="prices">
+      <h3>Xodimlar</h3>
+      <p class="small">Xodim panelga o'z Telegram raqami bilan kiradi. <b>Administrator</b> — hammasi; <b>Direktor</b> — dashboard, buyurtmalar, to'lovlar, murojaatlar (xodimlar va bot sozlamasisiz); <b>Finansist</b> va <b>Buxgalter</b> — dashboard, buyurtmalar va to'lovlar; <b>Menejer</b> — buyurtmalar, to'lovlar, murojaatlar (dashboard'siz); <b>Sex ustasi</b> — faqat bosqichlarni o'zgartiradi (mijoz telefoni va summalar ko'rinmaydi). Xodimni o'chirsangiz, uning kirishi darhol yopiladi.</p>
+      <form id="staffForm" class="staff-form">
+        <input name="name" placeholder="Ism" required maxlength="60">
+        <input name="phone" placeholder="+998 90 123 45 67" required inputmode="tel">
+        <select name="role"><option value="usta">Sex ustasi</option><option value="menejer">Menejer</option><option value="buxgalter">Buxgalter</option><option value="finansist">Finansist</option><option value="direktor">Direktor</option><option value="admin">Administrator</option></select>
+        <button class="btn btn-gold">Qo'shish</button>
+      </form>
+      <table class="tbl" id="staffTbl"></table>
+    </div>
+  </section>
+
+  <section data-pane="settings" hidden>
+    <div class="prices" id="botBox">
+      <h3>Telegram bot</h3>
+      <p class="small">1) "Botni ulash" ni bosing. 2) Botni Telegram guruhiga qo'shing va guruhda chiqqan kod bilan <b>/ulash KOD</b> deb yozing. 3) "Sinov xabari" bilan tekshiring.</p>
+      <button class="btn btn-gold" id="setupBtn" type="button">Botni ulash</button>
+      <button class="btn btn-line" id="testBtn" type="button">Sinov xabari</button>
+      <p id="botMsg" class="small"></p>
+    </div>
+    <div class="prices">
+      <h3>Joriy prays</h3>
+      <p class="small">Narxni katakka yozing va "Saqlash" ni bosing: saytdagi kalkulyator va yangi buyurtmalar darhol yangi praysni oladi. Eski buyurtmalarning summasi o'zgarmaydi.</p>
+      <div id="pgrid"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="crmDlg" class="crm-dlg"><div id="crmBody"></div></dialog>
+<dialog id="crmNewDlg"><form id="crmNewForm" class="order-form"><h3>Yangi mijoz</h3>
+  <label>Ism <input name="name" required maxlength="80" placeholder="Mijoz ismi"></label>
+  <label>Telefon <input name="phone" required inputmode="tel" placeholder="+998 90 123 45 67"></label>
+  <div class="grid2"><label>Qayerdan keldi <select name="source"></select></label><label>Menejer <select name="manager"></select></label></div>
+  <label>Izoh <textarea name="note" rows="2" maxlength="1000" placeholder="Nima so'radi, qaysi model qiziqtirdi…"></textarea></label>
+  <div class="dlg-btns"><button type="button" class="btn btn-line" onclick="this.closest('dialog').close()">Bekor qilish</button><button class="btn btn-gold">Qo'shish</button></div>
+</form></dialog>
+<dialog id="ordDlg"><div class="order-form" id="ordBody"></div></dialog>
+<dialog id="newDlg">
+  <form class="order-form new-order" id="newForm" autocomplete="off">
+    <h3>Yangi buyurtma</h3>
+    <p class="small" id="newFrom"></p>
+    <fieldset><legend>Mijoz</legend>
+      <div class="grid2">
+        <label>Ism <input name="name" required maxlength="80"></label>
+        <label>Telefon <input name="phone" required inputmode="tel" placeholder="+998 90 123 45 67"></label>
+      </div>
+      <label>Manzil <input name="address" maxlength="160"></label>
+    </fieldset>
+    <fieldset><legend>Eshik</legend>
+      <div class="grid3">
+        <label>Kolleksiya <select name="col"></select></label>
+        <label>Model <select name="model" required></select></label>
+        <label>Qoplama <select name="finish"></select></label>
+        <label>Rang <select name="color"></select></label>
+        <label>Proyom eni, mm <input name="w" type="number" required min="300" max="4000" value="900"></label>
+        <label>Proyom bo'yi, mm <input name="h" type="number" required min="1000" max="4000" value="2100"></label>
+        <label>Devor, mm <input name="wall" type="number" min="20" max="1000" value="120"></label>
+        <label>Tabaqa <select name="leaves"><option value="1">1</option><option value="2">2</option></select></label>
+        <label>Soni <input name="qty" type="number" min="1" max="500" value="1"></label>
+        <label>Naves tomoni <select name="hingeSide"><option value="chap">Chap</option><option value="ong">O'ng</option></select></label>
+        <label>Ochilishi <select name="swing"><option value="ichkari">Ichkariga</option><option value="tashqari">Tashqariga</option></select></label>
+        <label>Nalichnik <select name="nal"><option value="0">Yo'q</option><option value="1">1 tomon</option><option value="2" selected>2 tomon</option></select></label>
+        <label>Nalichnik turi <select name="nalType"></select></label>
+        <label>Qulf <select name="lock"></select></label>
+        <label>Naves <select name="hinge"></select></label>
+      </div>
+      <label class="chk"><input type="checkbox" name="glass"> Oynali (ДО)</label>
+      <label class="chk"><input type="checkbox" name="dobor" checked> Dobor (devor qalin bo'lsa)</label>
+      <label class="chk"><input type="checkbox" name="install"> O'rnatish kerak</label>
+    </fieldset>
+    <fieldset><legend>Narx va to'lov</legend>
+      <p class="small" id="newCalc"></p>
+      <div class="grid2">
+        <label>Summa, $ (prays bo'yicha hisoblanadi, o'zgartirish mumkin) <input name="priceUsd" type="number" min="0" step="0.01"></label>
+        <label>Avans, $ <input name="paid" type="number" min="0" step="0.01" value="0"></label>
+      </div>
+      <label>Izoh <textarea name="note" rows="2" maxlength="400"></textarea></label>
+    </fieldset>
+    <div class="dlg-btns"><button class="btn btn-line" type="button" id="newCancel">Bekor qilish</button><button class="btn btn-gold" id="newSave">Saqlash</button></div>
+  </form>
+</dialog>
+<div id="labels"></div>
+
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/config.js?v=7"></script>
+<script src="js/catalog.js?v=7"></script>
+<script src="js/catalog-glass.js?v=2"></script>
+<script src="js/catalog-leaves.js?v=1"></script>
+<script src="js/store.js?v=8"></script>
+<script src="js/door-spec.js?v=1"></script>
+<script src="js/specs/E.js?v=2"></script>
+<script src="js/specs/P1.js?v=2"></script>
+<script src="js/specs/P2.js?v=2"></script>
+<script src="js/specs/S.js?v=2"></script>
+<script src="js/specs/H.js?v=2"></script>
+<script src="js/door-colors.js?v=2"></script>
+<script src="js/door.js?v=14"></script>
+<script src="js/dashboard.js?v=11"></script>
+<script src="js/backup.js?v=7"></script>
+<script src="js/theme.js?v=1"></script>
+<script src="js/crm.js?v=1"></script>
+<script src="js/admin.js?v=17"></script>
+</body>
+</html>
